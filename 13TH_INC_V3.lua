@@ -162,18 +162,6 @@ local function dropdown(name,opts)
 end
 -- Movement tools: only for testing in Studio, or in a place your account owns
 local RunService = game:GetService('RunService')
-local allowed = RunService:IsStudio() or (game.CreatorType==Enum.CreatorType.User and game.CreatorId==player.UserId)
--- Group-owned places: allow the group's owner (rank 255)
-if not allowed and game.CreatorType==Enum.CreatorType.Group then
- local ok,rank=pcall(player.GetRankInGroup,player,game.CreatorId)
- allowed=ok and rank==255
-end
--- Also unlock in your game, identified by the server objects GameServer creates
-local RS = game:GetService('ReplicatedStorage')
-local function has(parent,name,class) local o=parent:WaitForChild(name,3); return o~=nil and o:IsA(class) end
-if not allowed then
- allowed=has(RS,'BeeAction','RemoteEvent') and has(RS,'BeeStorage','RemoteFunction') and workspace:FindFirstChild('BeeWorld')~=nil
-end
 local FIELDS = {'Sunflower Field','Dandelion Field','Mushroom Field','Blue Flower Field','Clover Field','Strawberry Field','Bamboo Field','Spider Field','Pineapple Field','Stump Field','Cactus Field','Pumpkin Field','Rose Field','Pine Tree Field','Mountain Top Field','Pepper Patch','Coconut Field','Ant Field'}
 local walkSpeed, flyParts, flyLoop
 local function parts()
