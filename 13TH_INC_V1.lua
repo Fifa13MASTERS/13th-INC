@@ -100,15 +100,10 @@ label(win,'13TH INC. / V'..VERSION:match('^%d+'),UDim2.fromOffset(200,22),UDim2.
 local key=label(win,'RIGHT SHIFT',UDim2.fromOffset(120,22),UDim2.fromOffset(636,623),15); key.TextXAlignment=Enum.TextXAlignment.Right
 
 local values={}; local nav={}
-local smaller=button(win,'−',UDim2.fromOffset(26,22),UDim2.fromOffset(318,623))
 local readout=label(win,size..'%',UDim2.fromOffset(60,22),UDim2.fromOffset(354,623),14); readout.TextXAlignment=Enum.TextXAlignment.Center
-local bigger=button(win,'+',UDim2.fromOffset(26,22),UDim2.fromOffset(424,623))
-local function resize(step) size=math.clamp(size+step,50,120); readout.Text=size..'%'; fit() end
 local popup, popupOwner, sliding
 local function closePopup() if popup then popup:Destroy(); popup=nil; popupOwner=nil end end
 local order=0
-smaller.Activated:Connect(function() closePopup(); resize(-10) end)
-bigger.Activated:Connect(function() closePopup(); resize(10) end)
 local function row(h)
  order+=1
  local f=frame(scroll,UDim2.new(1,0,0,h or 50),UDim2.new(),C.panel); f.LayoutOrder=order; f.BackgroundTransparency=1
@@ -165,6 +160,11 @@ end
 -- Movement tools: only for testing in Studio, or in a place your account owns
 local RunService = game:GetService('RunService')
 local allowed = RunService:IsStudio() or (game.CreatorType==Enum.CreatorType.User and game.CreatorId==player.UserId)
+-- Group-owned places: allow the group's owner (rank 255)
+if not allowed and game.CreatorType==Enum.CreatorType.Group then
+ local ok,rank=pcall(player.GetRankInGroup,player,game.CreatorId)
+ allowed=ok and rank==255
+end
 local FIELDS = {'Sunflower Field','Dandelion Field','Mushroom Field','Blue Flower Field','Clover Field','Strawberry Field','Bamboo Field','Spider Field','Pineapple Field','Stump Field','Cactus Field','Pumpkin Field','Rose Field','Pine Tree Field','Mountain Top Field','Pepper Patch','Coconut Field','Ant Field'}
 local walkSpeed, flyParts, flyLoop
 local function parts()
@@ -225,7 +225,7 @@ local pages={
  Quests=function() toggle('Auto quests'); dropdown('Quest giver',{'Forager','Hunter'}) end,
  Items=function() toggle('Auto dispenser') end,
  Movement=function()
-  if not allowed then note('Movement tools only run in Studio or in a place you own.') return end
+  if not allowed then note('Locked: this place belongs to '..game.CreatorType.Name..' '..game.CreatorId..', and your user ID is '..player.UserId..'.') return end
   slider('Walk speed',16,150,16,nil,setWalkSpeed)
   toggle('Fly',setFly)
   slider('Fly speed',10,200,50)
